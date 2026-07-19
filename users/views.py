@@ -2,13 +2,20 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from .models import User
-from .serializers import UserSerializer
-from rest_framework.permissions import IsAuthenticated
+from django.core.mail import send_mail
+from django.conf import settings as dj_settings
+from .models import User, PasswordResetOTP
+from .serializers import UserSerializer, RegisterSerializer, MyTokenObtainPairSerializer, ChangePasswordSerializer, RequestOTPSerializer, PublicUserSerializer, VerifyOTPSerializer
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework.parsers import MultiPartParser, FormParser
+from .models import User, EmailVerificationOTP, send_verification_email
+from .serializers import VerifyEmailSerializer, ResendVerificationSerializer
 
 class RegisterUser(APIView):
     def post(self, request):
-        serializer= UserSerializer(data= request.data)
+        serializer= RegisterSerializer(data= request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(
@@ -34,3 +41,255 @@ class ProfileView(APIView):
         serializer= UserSerializer(request.user)
         return Response(serializer.data)
 # Create your views here.
+class LoginView(TokenObtainPairView):
+    serializer_class = MyTokenObtainPairSerializer
+
+class UploadResumeView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request):
+
+        user = request.user
+
+        if "resume" not in request.FILES:
+
+            return Response(
+
+                {
+
+                    "error": "No resume uploaded."
+
+                },
+
+                status=status.HTTP_400_BAD_REQUEST
+
+            )
+
+        user.resume = request.FILES["resume"]
+
+        user.save()
+
+        serializer = UserSerializer(user)
+
+        return Response(serializer.data)
+class UpdateProfileView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    parser_classes = [MultiPartParser, FormParser]
+
+    def patch(self, request):
+
+        user = request.user
+
+        serializer = UserSerializer(
+            user,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(serializer.data)
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    def get(self, request):
+
+        serializer = UserSerializer(request.user)
+
+        return Response(serializer.data)
+class UserPublicProfileView(APIView):
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, id):
+
+        try:
+
+            user = User.objects.get(id=id)
+
+        except User.DoesNotExist:
+
+            return Response(
+                {"error": "User not found"},
+                status=404
+            )
+
+        serializer = PublicUserSerializer(user)
+
+        return Response(serializer.data)
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+ 
+    def post(self, request):
+        serializer = ChangePasswordSerializer(
+            data=request.data,
+            context={"request": request}
+        )
+ 
+        serializer.is_valid(raise_exception=True)
+ 
+        user = request.user
+        user.set_password(serializer.validated_data["new_password"])
+        user.save()
+ 
+        return Response(
+            {"detail": "Password updated successfully."},
+            status=status.HTTP_200_OK
+        )
+ 
+ 
+GENERIC_OTP_RESPONSE = {
+    "detail": "If this email is registered, an OTP has been sent to it."
+}
+ 
+ 
+class RequestPasswordResetOTPView(APIView):
+    permission_classes = [AllowAny]
+ 
+    def post(self, request):
+        serializer = RequestOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+ 
+        email = serializer.validated_data["email"]
+        user = User.objects.filter(email__iexact=email).first()
+ 
+        # Always respond the same way whether or not the account exists,
+        # so this endpoint can't be used to check which emails are registered.
+        if user:
+            _, code = PasswordResetOTP.create_for_user(user)
+ 
+            send_mail(
+                subject="Your HireHub password reset OTP",
+                message=(
+                    f"Your OTP is {code}. It expires in 10 minutes.\n\n"
+                    f"If you didn't request this, you can safely ignore this email."
+                ),
+                from_email=dj_settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[user.email],
+            )
+ 
+        return Response(GENERIC_OTP_RESPONSE, status=status.HTTP_200_OK)
+ 
+ 
+class VerifyOTPAndResetPasswordView(APIView):
+    permission_classes = [AllowAny]
+ 
+    def post(self, request):
+        serializer = VerifyOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+ 
+        email = serializer.validated_data["email"]
+        otp = serializer.validated_data["otp"]
+        new_password = serializer.validated_data["new_password"]
+ 
+        user = User.objects.filter(email__iexact=email).first()
+ 
+        # Generic-but-honest error here: unlike the request-OTP step, the
+        # user has now supposedly received a real code, so confirming
+        # "wrong or expired OTP" doesn't leak anything new.
+        invalid_response = Response(
+            {"detail": "Invalid or expired OTP."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+ 
+        if not user:
+            return invalid_response
+ 
+        latest_otp = user.password_reset_otps.filter(is_used=False).order_by("-created_at").first()
+ 
+        if not latest_otp or not latest_otp.check_code(otp):
+            return invalid_response
+ 
+        latest_otp.is_used = True
+        latest_otp.save()
+ 
+        user.set_password(new_password)
+        user.save()
+ 
+        return Response(
+            {"detail": "Password reset successfully."},
+            status=status.HTTP_200_OK
+        )
+ 
+
+ 
+class VerifyEmailView(APIView):
+    permission_classes = [AllowAny]
+ 
+    def post(self, request):
+        serializer = VerifyEmailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+ 
+        email = serializer.validated_data["email"]
+        otp = serializer.validated_data["otp"]
+ 
+        user = User.objects.filter(email__iexact=email).first()
+ 
+        invalid_response = Response(
+            {"detail": "Invalid or expired OTP."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+ 
+        if not user:
+            return invalid_response
+ 
+        if user.is_email_verified:
+            return Response(
+                {"detail": "Email already verified."},
+                status=status.HTTP_200_OK
+            )
+ 
+        latest_otp = user.email_verification_otps.filter(is_used=False).order_by("-created_at").first()
+ 
+        if not latest_otp or not latest_otp.check_code(otp):
+            return invalid_response
+ 
+        latest_otp.is_used = True
+        latest_otp.save()
+ 
+        user.is_email_verified = True
+        user.save()
+ 
+        return Response(
+            {"detail": "Email verified successfully."},
+            status=status.HTTP_200_OK
+        )
+ 
+ 
+class ResendVerificationOTPView(APIView):
+    permission_classes = [AllowAny]
+ 
+    def post(self, request):
+        serializer = ResendVerificationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+ 
+        email = serializer.validated_data["email"]
+        user = User.objects.filter(email__iexact=email).first()
+ 
+        if not user:
+            return Response(
+                {"detail": "No account found with this email."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+ 
+        if user.is_email_verified:
+            return Response(
+                {"detail": "Email already verified."},
+                status=status.HTTP_200_OK
+            )
+ 
+        send_verification_email(user)
+ 
+        return Response(
+            {"detail": "Verification code resent."},
+            status=status.HTTP_200_OK
+        )
+ 

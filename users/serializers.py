@@ -1,18 +1,130 @@
 from rest_framework import serializers
 from .models import User
-
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.password_validation import validate_password
+from .models import User, EmailVerificationOTP, send_verification_email
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model= User
-        fields= ['id', 'username', 'email', 'password', 'role']
-        extra_kwargs= {
-            'password': {'write_only': True}
+        fields= ['id', 'username', 'email', 'role', 'resume',"profile_photo",
+
+    "phone",
+
+    "bio",
+
+    "skills",
+
+    "linkedin",
+
+    "github"]
+        
+
+class RegisterSerializer(serializers.ModelSerializer):
+ 
+    class Meta:
+        model = User
+        fields = [
+            'username',
+            'email',
+            'password',
+            'role',
+        ]
+ 
+        extra_kwargs = {
+            'password': {
+                'write_only': True
+            }
         }
+ 
     def create(self, validated_data):
-        user= User.objects.create_user(
-            username= validated_data['username'],
+ 
+        user = User(
+            username=validated_data['username'],
             email=validated_data['email'],
-            password=validated_data['password'],
             role=validated_data['role']
         )
+ 
+        user.set_password(
+            validated_data['password']
+        )
+ 
+        user.save()
+ 
+        # Fire off the verification OTP right after account creation
+        send_verification_email(user)
+ 
         return user
+
+class VerifyEmailSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    otp = serializers.CharField(min_length=6, max_length=6)
+ 
+ 
+class ResendVerificationSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+
+    @classmethod
+    def get_token(cls, user):
+        return super().get_token(user)
+
+    def validate(self, attrs):
+
+        data = super().validate(attrs)
+
+        data["username"] = self.user.username
+        data["role"] = self.user.role
+
+        return data
+class PublicUserSerializer(serializers.ModelSerializer):
+
+    class Meta:
+
+        model = User
+
+        fields = [
+
+            "id",
+
+            "username",
+
+            "profile_photo",
+
+            "bio",
+
+            "skills",
+
+            "linkedin",
+
+            "github",
+
+            "resume"
+
+        ]
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True, required=True)
+    new_password = serializers.CharField(
+        write_only=True,
+        required=True,
+        validators=[validate_password]   # enforces Django's password strength rules
+    )
+ 
+    def validate_current_password(self, value):
+        user = self.context["request"].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("Current password is incorrect.")
+        return value
+
+class RequestOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+ 
+ 
+class VerifyOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    otp = serializers.CharField(min_length=6, max_length=6)
+    new_password = serializers.CharField(
+        write_only=True,
+        validators=[validate_password]
+    )
+ 
