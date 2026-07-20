@@ -1,0 +1,182 @@
+import Navbar from "./components/Navbar"
+import Home from "./pages/Home"
+import Jobs from "./pages/Jobs"
+import Login from "./pages/Login"
+import Register from "./pages/Register"
+import JobDetail from "./pages/JobDetail"
+import MyApplications from "./pages/MyApplications"
+import Profile from "./pages/Profile"
+import ProtectedRoutes from "./components/ProtectedRoutes"
+import MyJobs from "./pages/MyJobs"
+import Applicants from "./pages/Applicants"
+import CreateJob from "./pages/CreateJob"
+import EditJob from "./pages/EditJob"
+import Dashboard from "./pages/Dashboard"
+import MyCompanies from "./pages/MyCompanies"
+import CreateCompany from "./pages/CreateCompany"
+import CompanyDetail from "./pages/CompanyDetail"
+import EditCompany from "./pages/EditCompany"
+import AccountSettings from "./pages/AccountSettings"
+import AccountPreferences from "./pages/AccountPreferences"
+import UserProfile from "./pages/UserProfile"
+import ForgotPassword from "./pages/ForgotPassword"
+import ResetPassword from "./pages/ResetPassword"
+import VerifyEmail from "./pages/VerifyEmail"
+import {
+    BrowserRouter,
+    Routes,
+    Route
+} from "react-router-dom"
+function App() {
+    return (
+        <>
+            <Navbar />
+
+            <Routes>
+
+                <Route
+                    path="/"
+                    element={<Home />}
+                />
+
+                <Route
+                    path="/jobs"
+                    element={<Jobs />}
+                />
+                <Route
+                    path="/my-applications"
+                    element={
+                        <ProtectedRoutes>
+                            <MyApplications />
+                        </ProtectedRoutes>
+                    }
+                />
+
+                <Route
+                    path="/jobs/:id"
+                    element={<JobDetail />}
+                />
+
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
+
+                <Route
+                    path="/register"
+                    element={<Register />}
+                />
+
+                <Route
+                    path="/forgot-password"
+                    element={<ForgotPassword />}
+                />
+
+                <Route
+                    path="/reset-password"
+                    element={<ResetPassword />}
+                />
+
+                <Route
+                    path="/verify-email"
+                    element={<VerifyEmail />}
+                />
+                
+                <Route
+                    path="/profile"
+                    element={ <ProtectedRoutes>
+                            <Profile />
+                        </ProtectedRoutes>
+                    }
+                />
+                <Route
+                path="/profile"
+                element={<Profile />}
+                />
+                <Route
+                path="/my-jobs"
+                element={
+                    <ProtectedRoutes>
+                        <MyJobs />
+                    </ProtectedRoutes>
+                    }
+                />
+                <Route
+                path="/jobs/:id/applicants"
+                element={
+                    <ProtectedRoutes>
+                        <Applicants /> 
+                </ProtectedRoutes> 
+                } />
+                
+                <Route
+                path="/create-job"
+                element={
+                <ProtectedRoutes>
+                    <CreateJob />
+                </ProtectedRoutes>
+                }
+                />
+                <Route
+                path="/edit-job/:id"
+                element={
+                <ProtectedRoutes>
+                    <EditJob />
+                </ProtectedRoutes>
+                }
+                />
+                <Route
+
+                path="/dashboard"
+
+                element={<Dashboard />}
+
+                />
+                <Route
+    path="/my-companies"
+    element={<MyCompanies />}
+/>
+    <Route
+    path="/create-company"
+    element={
+        <ProtectedRoutes>
+            <CreateCompany />
+        </ProtectedRoutes>
+    }
+/>
+<Route
+
+path="/companies/:id"
+
+element={<CompanyDetail/>}
+
+/>
+<Route
+    path="/edit-company/:id"
+    element={<EditCompany/>}
+/>
+<Route
+    path="/settings"
+    element={<AccountSettings />}
+/>
+    <Route
+    path="/settings/account"
+    element={<AccountPreferences />}
+/>
+    <Route
+
+path="/users/:id"
+
+element={<UserProfile/>}
+
+/>
+
+            </Routes>
+        </>
+        
+    )
+}
+
+
+
+export default App

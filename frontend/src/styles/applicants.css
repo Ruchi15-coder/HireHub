@@ -1,0 +1,126 @@
+/* ===== Append below your existing AccountSettings.css rules ===== */
+/* These are the only new classes introduced by the new sections
+   (Company Settings, Security, Notifications, Appearance, Privacy,
+   Danger Zone). Everything else reuses your existing
+   .settings-input / .primary-btn / .accordion-header classes. */
+
+.settings-hint {
+    font-size: 13.5px;
+    color: #6B7280;
+    margin: 0 0 16px 0;
+    line-height: 1.5;
+}
+
+.danger-text {
+    color: #B91C1C;
+}
+
+/* ---------- Toggle rows ---------- */
+
+.toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.toggle-row:last-child {
+    border-bottom: none;
+}
+
+.toggle-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1F2937;
+    margin: 0;
+}
+
+.toggle-desc {
+    font-size: 12.5px;
+    color: #6B7280;
+    margin: 3px 0 0 0;
+}
+
+.toggle-switch {
+    width: 44px;
+    height: 25px;
+    border-radius: 999px;
+    background: #E5E7EB;
+    border: none;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+}
+
+.toggle-switch.on {
+    background: #F5820D;
+}
+
+.toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 0.15s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-switch.on .toggle-knob {
+    transform: translateX(19px);
+}
+
+/* ---------- Theme picker ---------- */
+
+.theme-options {
+    display: flex;
+    gap: 10px;
+}
+
+.theme-option {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid #E5E7EB;
+    background: #FAFAFA;
+    color: #6B7280;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.theme-option.selected {
+    background: #7A1E1E;
+    border-color: #7A1E1E;
+    color: #FFFFFF;
+}
+
+/* ---------- Danger zone ---------- */
+
+.accordion-header.danger .accordion-title {
+    color: #B91C1C;
+}
+
+.danger-btn {
+    margin-top: 4px;
+    padding: 11px 22px;
+    background: #FFFFFF;
+    color: #DC2626;
+    border: 1px solid #DC2626;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.danger-btn:hover {
+    background: #DC2626;
+    color: #FFFFFF;
+}

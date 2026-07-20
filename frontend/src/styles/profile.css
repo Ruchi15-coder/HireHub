@@ -1,0 +1,105 @@
+.profile-container{
+    min-height:100vh;
+    background:#f5f7fb;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:40px;
+}
+
+.profile-card{
+    width:800px;
+    background:white;
+    border-radius:18px;
+    padding:40px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.avatar{
+    width:140px;
+    height:140px;
+    margin:auto;
+    border-radius:50%;
+    overflow:hidden;
+    background:#2563eb;
+    color:white;
+    font-size:55px;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:25px;
+}
+
+.avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.profile-card h1{
+    text-align:center;
+    margin-bottom:20px;
+    font-size:34px;
+}
+
+.profile-card p{
+    margin:14px 0;
+    font-size:17px;
+    color:#444;
+}
+
+.profile-card input,
+.profile-card textarea{
+    width:100%;
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    margin-top:8px;
+    font-size:15px;
+}
+
+.profile-card textarea{
+    resize:none;
+    height:100px;
+}
+
+.profile-card input[type="file"]{
+    border:none;
+    padding-left:0;
+}
+
+.profile-card button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:12px 22px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin-top:20px;
+    transition:.3s;
+}
+
+.profile-card button:hover{
+    background:#1d4ed8;
+}
+
+.profile-card a{
+    display:inline-block;
+    margin-top:15px;
+    text-decoration:none;
+    color:#2563eb;
+    font-weight:600;
+}
+
+.profile-card a:hover{
+    text-decoration:underline;
+}
+
+.profile-card label{
+    display:block;
+    margin-top:15px;
+    font-weight:600;
+    color:#333;
+}

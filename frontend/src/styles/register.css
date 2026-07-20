@@ -1,0 +1,199 @@
+.register-container{
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:#f5f7fb;
+
+}
+
+.register-card{
+
+    width:420px;
+
+    background:white;
+
+    padding:40px;
+
+    border-radius:18px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+
+}
+
+.register-card h1{
+
+    text-align:center;
+
+    margin-bottom:8px;
+
+}
+
+.register-card p{
+
+    text-align:center;
+
+    color:#666;
+
+    margin-bottom:25px;
+
+}
+
+.register-card form{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+
+}
+
+.register-card input{
+
+    padding:14px;
+
+    border:1px solid #ddd;
+
+    border-radius:10px;
+
+    font-size:15px;
+
+}
+
+.role-selection{
+
+    display:flex;
+
+    justify-content:space-around;
+
+}
+
+.register-card button{
+
+    padding:14px;
+
+    background:#2563eb;
+
+    color:white;
+
+    border:none;
+
+    border-radius:10px;
+
+    font-size:16px;
+
+    cursor:pointer;
+
+}
+
+.register-card button:hover{
+
+    background:#1d4ed8;
+
+}
+.password-box{
+
+    position:relative;
+
+}
+
+.password-box input{
+
+    width:100%;
+
+    box-sizing:border-box;
+
+    padding-right:45px;
+
+}
+
+.eye-btn{
+
+    position:absolute;
+
+    right:12px;
+
+    top:50%;
+
+    transform:translateY(-50%);
+
+    border:none;
+
+    background:none;
+
+    cursor:pointer;
+
+    font-size:18px;
+
+}
+.error-text{
+
+    color:red;
+
+    font-size:14px;
+
+    text-align:center;
+
+}
+.login-link{
+
+    text-align:center;
+
+    margin-top:18px;
+
+}
+
+.login-link a{
+
+    color:#2563eb;
+
+    text-decoration:none;
+
+    font-weight:600;
+
+}
+/* Main Button */
+
+.register-card button{
+
+    background:#f97316;
+
+}
+
+.register-card button:hover{
+
+    background:#ea580c;
+
+}
+
+/* Heading */
+
+.register-card h1{
+
+    color:#f97316;
+
+}
+
+/* Input Focus */
+
+.register-card input:focus{
+
+    border-color:#f97316;
+
+    box-shadow:0 0 0 3px rgba(249,115,22,.15);
+
+}
+
+/* Links */
+
+.login-link a{
+
+    color:#f97316;
+
+}

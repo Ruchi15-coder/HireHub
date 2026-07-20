@@ -1,0 +1,219 @@
+.settings-header{
+
+    margin-bottom:30px;
+
+}
+
+.settings-header h1{
+
+    font-size:34px;
+
+    color:#111827;
+
+    margin-bottom:8px;
+
+}
+
+.settings-header p{
+
+    color:#6b7280;
+
+    font-size:15px;
+
+}
+.accordion{
+
+    background:white;
+
+    border-radius:16px;
+
+    margin-bottom:18px;
+
+    border:1px solid #e5e7eb;
+
+    overflow:hidden;
+
+    transition:.3s;
+
+}
+.accordion{
+
+    background:white;
+
+    border-radius:16px;
+
+    margin-bottom:18px;
+
+    border:1px solid #e5e7eb;
+
+    overflow:hidden;
+
+    transition:.3s;
+
+}
+.accordion-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:22px 24px;
+
+    cursor:pointer;
+
+}
+.accordion-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:22px 24px;
+
+    cursor:pointer;
+
+}
+.accordion-title svg{
+
+    color:#f97316;
+
+}
+.accordion-header svg{
+
+    transition:.3s;
+
+}
+.accordion-body{
+
+    border-top:1px solid #f1f5f9;
+
+    padding:28px;
+
+    background:#fafafa;
+
+}
+.settings-input{
+
+    width:100%;
+
+    padding:14px;
+
+    border:1px solid #d1d5db;
+
+    border-radius:10px;
+
+    margin-bottom:18px;
+
+    transition:.25s;
+
+}
+.primary-btn{
+
+    background:#f97316;
+
+    color:white;
+
+    padding:12px 24px;
+
+    border:none;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+.primary-btn:hover{
+
+    background:#ea580c;
+
+}
+.danger-btn{
+
+    background:#dc2626;
+
+    color:white;
+
+}
+.danger-btn:hover{
+
+    background:#b91c1c;
+
+}
+@media(max-width:768px){
+
+.settings-page{
+
+    padding:15px;
+
+}
+
+.accordion-header{
+
+    padding:18px;
+
+}
+
+}
+.profile-photo-section{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    margin-bottom:25px;
+
+}
+
+.profile-preview{
+
+    width:120px;
+
+    height:120px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    border:4px solid #f97316;
+
+    margin-bottom:15px;
+
+}
+
+.profile-placeholder{
+
+    width:120px;
+
+    height:120px;
+
+    border-radius:50%;
+
+    background:#f3f4f6;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:55px;
+
+    margin-bottom:15px;
+
+}
+
+.settings-input{
+
+    width:100%;
+
+    margin-bottom:18px;
+
+}
