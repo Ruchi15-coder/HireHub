@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom"
 import { useState,useEffect } from "react"
-import axios from "axios"
+import api from "../api"
 
 function UserProfile(){
 
@@ -18,9 +18,9 @@ function UserProfile(){
 
         try{
 
-            const response=await axios.get(
+            const response=await api.get(
 
-                `http://127.0.0.1:8000/api/users/${id}/`
+                `/api/users/${id}/`
 
             )
 

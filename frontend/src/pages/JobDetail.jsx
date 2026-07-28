@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams, Link } from "react-router-dom"
-import axios from "axios"
+import api, { baseURL } from "../api";
 import "../styles/jobdetail.css"
 
 function JobDetail() {
@@ -14,8 +14,8 @@ function JobDetail() {
 
     useEffect(() => {
 
-        axios
-            .get(`http://127.0.0.1:8000/api/jobs/${id}/`)
+        
+            api.get(`/api/jobs/${id}/`)
             .then((response) => {
                 
                 console.log(response.data)
@@ -52,15 +52,9 @@ function JobDetail() {
             const token =
                 localStorage.getItem("access")
 
-            const response = await axios.post(
-                `http://127.0.0.1:8000/api/jobs/${id}/apply/`,
-                {},
-                {
-                    headers: {
-                        Authorization:
-                            `Bearer ${token}`
-                    }
-                }
+            const response = await api.post(
+                `/api/jobs/${id}/apply/`,
+                
             )
 
             console.log(response.data)
@@ -93,14 +87,9 @@ function JobDetail() {
             const token =
                 localStorage.getItem("access")
 
-            await axios.delete(
-                `http://127.0.0.1:8000/api/jobs/${id}/`,
-                {
-                    headers: {
-                        Authorization:
-                            `Bearer ${token}`
-                    }
-                }
+            await api.delete(
+                `/api/jobs/${id}/`,
+                
             )
 
             alert("Job deleted successfully!")
@@ -129,7 +118,7 @@ function JobDetail() {
                 job.logo ?
 
                 <img
-                    src={`http://127.0.0.1:8000${job.logo}`}
+                    src={`${baseURL}${job.logo}`}
                     className="job-logo"
                     alt={job.company_name}
                 />

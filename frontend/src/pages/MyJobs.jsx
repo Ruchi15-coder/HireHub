@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import axios from "axios"
+import api from "../api"
 import { Link } from "react-router-dom"
 
 function MyJobs() {
@@ -12,14 +12,8 @@ function MyJobs() {
         const token = localStorage.getItem("access")
         setLoading(true)
 
-        axios.get(
-            "http://127.0.0.1:8000/api/jobs/my-jobs/",
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-                
-            }
+        api.get(
+            `/api/jobs/my-jobs/`,
             
         )
         
@@ -51,13 +45,9 @@ function MyJobs() {
 
         try {
 
-            await axios.delete(
-                `http://127.0.0.1:8000/api/jobs/${id}/`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
+            await api.delete(
+                `/api/jobs/${id}/`,
+                
             )
 
             alert("Job deleted successfully!")

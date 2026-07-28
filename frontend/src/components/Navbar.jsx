@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 
 import {
     User,
-    Bell,
     Menu,
     History,
     Settings,
@@ -11,6 +10,7 @@ import {
     LogOut
 } from "lucide-react";
 
+import NotificationBell from "../pages/NotificationBell";
 import "../styles/Navbar.css";
 
 function Navbar() {
@@ -114,11 +114,7 @@ function Navbar() {
 
                     <div className="navbar-actions">
 
-                        <button className="icon-btn">
-
-                            <Bell size={21} />
-
-                        </button>
+                        <NotificationBell />
 
                         <button className="icon-btn">
 

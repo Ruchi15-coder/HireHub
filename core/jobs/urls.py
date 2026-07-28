@@ -1,6 +1,8 @@
 from django.urls import path
 from .views import JobCreateView, JobListView, JobDetailView, ApplyJobView, JobApplicationView, MyJobsView, MyApplicationView, NotificationListView, ProfileView, UpdateApplicationStatus, RecruiterDashboard, CompanyDetail, CreateCompany, DeleteCompany, MyCompanies, UpdateCompany
 from .views import *
+
+from .views import NotificationListView, MarkNotificationReadView, MarkAllNotificationsReadView
 urlpatterns = [
     path('create/', JobCreateView.as_view()),
     path('all/', JobListView.as_view()),
@@ -71,5 +73,8 @@ urlpatterns = [
         "activity/clear/",
         ClearRecruiterActivityView.as_view()
     ),
+    path("notifications/", NotificationListView.as_view(), name="notifications-list"),
+    path("notifications/<int:pk>/read/", MarkNotificationReadView.as_view(), name="notification-mark-read"),
+    path("notifications/mark-all-read/", MarkAllNotificationsReadView.as_view(), name="notifications-mark-all-read"),
 
 ]

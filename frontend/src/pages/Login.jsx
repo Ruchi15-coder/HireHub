@@ -1,5 +1,5 @@
 import { useState } from "react"
-import axios from "axios"
+import api from "../api"
 import { useNavigate, Link } from "react-router-dom"
 import "../styles/login.css"
 
@@ -14,11 +14,10 @@ function Login() {
 
         e.preventDefault()
 
-        try {
+         try {
 
-            // Login API
-            const response = await axios.post(
-                "http://127.0.0.1:8000/api/login/",
+            const response = await api.post(
+                "/api/login/",
                 {
                     username,
                     password
@@ -37,8 +36,8 @@ function Login() {
             )
 
             // Fetch Profile
-            const profileResponse = await axios.get(
-                "http://127.0.0.1:8000/api/pprofile/",
+             const profileResponse = await api.get(
+                "/api/pprofile/",
                 {
                     headers: {
                         Authorization:

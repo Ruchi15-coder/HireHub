@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
-import axios from "axios"
+import api, { baseURL } from "../api"
 import "../styles/companydetail.css"
 
 function CompanyDetail() {
@@ -31,9 +31,9 @@ function CompanyDetail() {
 
         try {
 
-            const response = await axios.get(
+            const response = await api.get(
 
-                `http://127.0.0.1:8000/api/jobs/companies/${id}/`
+                `/api/jobs/companies/${id}/`
 
             )
 
@@ -63,21 +63,9 @@ function CompanyDetail() {
 
         try {
 
-            const token = localStorage.getItem("access")
+            await api.delete(
 
-            await axios.delete(
-
-                `http://127.0.0.1:8000/api/jobs/company/${id}/delete/`,
-
-                {
-
-                    headers: {
-
-                        Authorization: `Bearer ${token}`
-
-                    }
-
-                }
+                `/api/jobs/company/${id}/delete/`
 
             )
 
@@ -109,7 +97,7 @@ function CompanyDetail() {
 
         {company.cover_image ? (
             <img
-                src={`http://127.0.0.1:8000${company.cover_image}`}
+                src={`${baseURL}${company.cover_image}`}
                 className="cover-img"
                 alt=""
             />
@@ -128,7 +116,7 @@ function CompanyDetail() {
             {company.logo ? (
 
                 <img
-                    src={`http://127.0.0.1:8000${company.logo}`}
+                    src={`${baseURL}${company.logo}`}
                     className="company-logo"
                     alt={company.name}
                 />

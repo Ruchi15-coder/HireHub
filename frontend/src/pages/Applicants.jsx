@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
-import axios from "axios"
+import api from "../api"
 import "../styles/applicants.css"
 
 function Applicants() {
@@ -11,22 +11,14 @@ function Applicants() {
 
     const updateStatus = async (applicationId, newStatus) => {
 
-        const token = localStorage.getItem("access")
-
         try {
 
-            const response = await axios.patch(
-                `http://127.0.0.1:8000/api/jobs/applications/${applicationId}/status/`,
+            const response = await api.patch(
+                `/api/jobs/applications/${applicationId}/status/`,
                 {
                     status: newStatus
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
                 }
             )
-
             setApplications(
                 applications.map((application) =>
                     application.id === applicationId
@@ -50,14 +42,9 @@ function Applicants() {
 
         const token = localStorage.getItem("access")
 
-        axios.get(
-            `http://127.0.0.1:8000/api/jobs/${id}/applications/`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        )
+        api.get(`/api/jobs/${id}/applications/`)
+            
+        
         .then((response) => {
 
             setApplications(response.data)
@@ -80,6 +67,7 @@ function Applicants() {
             {applications.map((application) => (
 
                 <div className="applicant-card"
+                key={application.id}
                     
                 >
 
@@ -106,7 +94,7 @@ function Applicants() {
     application.resume && (
 
         <a
-            href={`http://127.0.0.1:8000${application.resume}`}
+           href={application.resume}
             download
         >
             ⬇ Download Resume

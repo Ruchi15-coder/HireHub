@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams, useNavigate } from "react-router-dom"
-import axios from "axios"
+import api from "../api"
 
 function EditJob() {
 
@@ -17,9 +17,7 @@ function EditJob() {
 
     useEffect(() => {
 
-        axios.get(
-            `http://127.0.0.1:8000/api/jobs/${id}/`
-        )
+        api.get(`/api/jobs/${id}/`)
         .then((response) => {
 
             const job = response.data
@@ -39,27 +37,16 @@ function EditJob() {
 
         e.preventDefault()
 
-        const token =
-            localStorage.getItem("access")
-
         try {
 
-            await axios.put(
-                `http://127.0.0.1:8000/api/jobs/${id}/`,
-                {
-                    title,
-                    company_name: companyName,
-                    description,
-                    location,
-                    job_type: jobType,
-                    salary
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            )
+            await api.put(`/api/jobs/${id}/`, {
+                title,
+                company_name: companyName,
+                description,
+                location,
+                job_type: jobType,
+                salary
+            })
 
             alert("Job Updated!")
 

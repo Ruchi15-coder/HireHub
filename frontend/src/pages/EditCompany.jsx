@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import axios from "axios"
+import api from "../api"
 
 function EditCompany() {
 
@@ -32,11 +32,7 @@ function EditCompany() {
 
         try {
 
-            const response = await axios.get(
-
-                `http://127.0.0.1:8000/api/company/${id}/`
-
-            )
+            const response = await api.get(`/api/company/${id}/`)
 
             const company = response.data.company
 
@@ -82,8 +78,6 @@ function EditCompany() {
 
         e.preventDefault()
 
-        const token = localStorage.getItem("access")
-
         const data = new FormData()
 
         Object.keys(formData).forEach((key) => {
@@ -98,21 +92,11 @@ function EditCompany() {
 
         try {
 
-            await axios.patch(
+            await api.patch(
 
-                `http://127.0.0.1:8000/api/company/${id}/edit/`,
+                `/api/company/${id}/edit/`,
 
-                data,
-
-                {
-
-                    headers: {
-
-                        Authorization: `Bearer ${token}`
-
-                    }
-
-                }
+                data
 
             )
 

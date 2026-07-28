@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import "../styles/Home.css"
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 function Home() {
 
     const role = localStorage.getItem("role")
@@ -20,8 +20,8 @@ function Home() {
     ).size;
     useEffect(() => {
 
-    axios
-        .get("http://127.0.0.1:8000/api/jobs/all/")
+    
+        api.get(`/api/jobs/all/`)
         .then((response) => {
 
             const jobs = response.data.results;

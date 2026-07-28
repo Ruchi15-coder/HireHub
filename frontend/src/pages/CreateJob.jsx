@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import axios from "axios"
+import api from "../api"
 import "../styles/CreateJob.css"
 
 function CreateJob() {
@@ -24,22 +24,10 @@ function CreateJob() {
             setCompaniesLoading(true)
             setCompaniesError("")
 
-            const token = localStorage.getItem("access")
-
             try {
 
-                const response = await axios.get(
-                    "http://127.0.0.1:8000/api/jobs/companies/",
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`
-                        }
-                    }
-                )
+                const response = await api.get("/api/companies/")
 
-                // DRF paginated views return { count, next, previous, results }
-                // instead of a plain array. Handle both shapes so .map()
-                // never breaks and companies silently fail to render.
                 const data = response.data
 
                 if (Array.isArray(data)) {
@@ -84,8 +72,6 @@ function CreateJob() {
 
         setSubmitting(true)
 
-        const token = localStorage.getItem("access")
-
         const formData = new FormData()
 
         formData.append("title", title)
@@ -97,15 +83,7 @@ function CreateJob() {
 
         try {
 
-            const response = await axios.post(
-                "http://127.0.0.1:8000/api/jobs/create/",
-                formData,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            )
+            const response = await api.post("/api/jobs/create/", formData)
 
             console.log(response.data)
 

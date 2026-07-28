@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import axios from "axios"
+import api, {baseURL} from "../api"
 import "../styles/profile.css"
 
 function Profile() {
@@ -22,13 +22,9 @@ function Profile() {
 
         const token = localStorage.getItem("access")
 
-        axios.get(
-            "http://127.0.0.1:8000/api/profile/",
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
+        api.get(
+            `/api/profile/`,
+            
         )
         .then((response) => {
 
@@ -78,8 +74,8 @@ function Profile() {
 
         try {
 
-            const response = await axios.patch(
-                "http://127.0.0.1:8000/api/pprofile/",
+            const response = await api.patch(
+                `/api/pprofile/`,
                 formData,
                 {
                     headers: {
@@ -98,7 +94,7 @@ function Profile() {
 
         catch (error) {
 
-            console.log(error)
+            console.log(error.response.data)
 
             alert("Failed to update profile")
 
@@ -125,7 +121,7 @@ function Profile() {
 
                         (
                             <img
-    src={`http://127.0.0.1:8000${user.profile_photo}`}
+    src={`${baseURL}${user.profile_photo}`}
     alt="Profile"
 />
                         )

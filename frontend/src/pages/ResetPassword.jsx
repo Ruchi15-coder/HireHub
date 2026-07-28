@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useLocation, Link } from "react-router-dom"
-import axios from "axios"
+import api from "../api"
 import { KeyRound, ArrowLeft } from "lucide-react"
 import "../styles/auth.css"
 
@@ -46,8 +46,8 @@ function ResetPassword() {
 
         try {
 
-            await axios.post(
-                "http://127.0.0.1:8000/api/forgot-password/request-otp/",
+            await api.post(
+                "/api/forgot-password/request-otp/",
                 { email }
             )
 
@@ -86,8 +86,8 @@ function ResetPassword() {
 
         try {
 
-            await axios.post(
-                "http://127.0.0.1:8000/api/forgot-password/verify-otp/",
+            await api.post(
+                "/api/forgot-password/verify-otp/",
                 {
                     email,
                     otp,

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useEffect } from "react";
 
 import "../styles/AccountSettings.css";
-import axios from "axios"
+import api from "../api"
 import {
 
 User,
@@ -107,14 +107,13 @@ const fetchProfile = async () => {
 
     try {
 
-        const response = await axios.get(
-            "http://127.0.0.1:8000/api/pprofile/",
+        const response = await api.get("/api/pprofile/")
             {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
             }
-        )
+        
 
         console.log("Response:", response.data)
 
@@ -144,9 +143,7 @@ const fetchProfile = async () => {
 
         try {
 
-            const response = await axios.get(
-
-                "http://127.0.0.1:8000/api/companies/",
+             const response = await api.get("/api/companies/")
 
                 {
 
@@ -158,7 +155,7 @@ const fetchProfile = async () => {
 
                 }
 
-            )
+            
 
             const data = response.data
 
@@ -186,7 +183,7 @@ useEffect(() => {
 
 const handleSave = async () => {
 
-    const token = localStorage.getItem("access")
+   
 
     const formData = new FormData()
 
@@ -220,10 +217,7 @@ const handleSave = async () => {
 
         setSaving(true)
 
-        const response = await axios.patch(
-
-            "http://127.0.0.1:8000/api/pprofile/",
-
+        const response = await api.get("/api/pprofile/")
             formData,
 
             {
@@ -236,7 +230,7 @@ const handleSave = async () => {
 
             }
 
-        )
+        
 
         setProfile(response.data)
 
@@ -260,18 +254,13 @@ const handleSave = async () => {
 
     const handleSaveCompanySettings = async () => {
 
-        const token = localStorage.getItem("access")
 
         try {
 
             setSavingCompany(true)
 
-            // Adjust endpoint to whatever you use for account-wide
-            // recruiter preferences (separate from /api/companies/,
-            // which manages individual company records).
-            await axios.patch(
-
-                "http://127.0.0.1:8000/api/recruiter-settings/",
+           
+            await api.patch("/api/recruiter-settings/", companySettings)
 
                 companySettings,
 
@@ -285,7 +274,7 @@ const handleSave = async () => {
 
                 }
 
-            )
+            
 
             alert("Company Settings Updated Successfully")
 
@@ -321,30 +310,13 @@ const handleSave = async () => {
 
             setSavingSecurity(true)
 
-            // Adjust endpoint to your actual password-change route.
-            await axios.post(
+            await api.post("/api/change-password/", {
 
-                "http://127.0.0.1:8000/api/change-password/",
+                current_password: security.current_password,
 
-                {
+                new_password: security.new_password
 
-                    current_password: security.current_password,
-
-                    new_password: security.new_password
-
-                },
-
-                {
-
-                    headers: {
-
-                        Authorization: `Bearer ${token}`
-
-                    }
-
-                }
-
-            )
+            })
 
             alert("Password Updated Successfully")
 

@@ -14,6 +14,10 @@ from .pagination import JobPagination
 from .permissions import IsRecruiter, IsJobSeeker
 from django.db.models import Count
 from rest_framework.parsers import MultiPartParser, FormParser
+from .models import Application, Notification
+from .serializers import ApplicationSerializer, NotificationSerializer
+from .utils import notify_status_change
+from rest_framework import generics
 class JobCreateView(APIView):
     permission_classes = [IsRecruiter]
     parser_classes = [MultiPartParser, FormParser]
@@ -181,22 +185,42 @@ class MyApplicationView(APIView):
         )
 
         return Response(serializer.data)
-class NotificationListView(APIView):
 
+class NotificationListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-
-        notifications = Notification.objects.filter(
-            user=request.user
+    serializer_class = NotificationSerializer
+ 
+    def get_queryset(self):
+        return Notification.objects.filter(user=self.request.user)
+ 
+ 
+class MarkNotificationReadView(APIView):
+    permission_classes = [IsAuthenticated]
+ 
+    def patch(self, request, pk):
+        notification = get_object_or_404(
+            Notification,
+            pk=pk,
+            user=request.user  # can't mark someone else's notification read
         )
-
-        serializer = NotificationSerializer(
-            notifications,
-            many=True
-        )
-
-        return Response(serializer.data)
+ 
+        notification.is_read = True
+        notification.save()
+ 
+        return Response(NotificationSerializer(notification).data)
+ 
+ 
+class MarkAllNotificationsReadView(APIView):
+    permission_classes = [IsAuthenticated]
+ 
+    def post(self, request):
+        Notification.objects.filter(
+            user=request.user,
+            is_read=False
+        ).update(is_read=True)
+ 
+        return Response({"detail": "All notifications marked as read."})
+ 
 class ProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -221,71 +245,69 @@ class ProfileView(APIView):
         ) 
 
 
+
 class UpdateApplicationStatus(APIView):
-
+ 
     permission_classes = [IsAuthenticated]
-
+ 
     def patch(self, request, pk):
-
+ 
         application = get_object_or_404(
             Application,
             pk=pk
         )
-
-        # Sirf jis recruiter ne job post ki hai,
-        # wahi application ka status change kar sakta hai.
+ 
         if application.job.company.owner != request.user:
-
+ 
             return Response(
                 {
                     "error": "You are not allowed to update this application."
                 },
                 status=status.HTTP_403_FORBIDDEN
             )
-
-        # Frontend se naya status lo
+ 
         new_status = request.data.get("status")
-
-        # Allowed status flow
+ 
         allowed = {
-
+ 
             "applied": [
                 "review"
             ],
-
+ 
             "review": [
                 "shortlisted",
                 "rejected"
             ],
-
+ 
             "shortlisted": [
                 "accepted",
                 "rejected"
             ],
-
-           
+ 
         }
-
+ 
         current = application.status
-
-        # Check karo ki current status se
-        # requested status pe jaana allowed hai ya nahi.
+ 
         if new_status not in allowed.get(current, []):
-
+ 
             return Response(
                 {
                     "error": "Invalid status transition."
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
-
-        # Status update
+ 
         application.status = new_status
         application.save()
-
+ 
+        # Fire the notification (in-app + email) as a side effect
+        # of a successful status change.
+        notify_status_change(application)
+ 
         serializer = ApplicationSerializer(application)
-
+ 
         return Response(serializer.data)
+ 
 class RecruiterDashboard(APIView):
     permission_classes= [IsAuthenticated]
     def get(self, request):

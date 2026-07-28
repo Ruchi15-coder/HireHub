@@ -22,11 +22,13 @@ import UserProfile from "./pages/UserProfile"
 import ForgotPassword from "./pages/ForgotPassword"
 import ResetPassword from "./pages/ResetPassword"
 import VerifyEmail from "./pages/VerifyEmail"
+import NotificationBell from "./pages/NotificationBell"
 import {
     BrowserRouter,
     Routes,
     Route
 } from "react-router-dom"
+
 function App() {
     return (
         <>
@@ -169,6 +171,10 @@ path="/users/:id"
 
 element={<UserProfile/>}
 
+/>
+<Route
+path="/notifications"
+element= {<NotificationBell/>}
 />
 
             </Routes>

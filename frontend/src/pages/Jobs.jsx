@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import axios from "axios"
+import api from "../api"
 import { Link } from "react-router-dom"
 import { Search, MapPin, Briefcase, ChevronLeft, ChevronRight, Building2 } from "lucide-react"
 import "../styles/jobs.css"
@@ -30,17 +30,14 @@ function Jobs() {
 
         try {
 
-            const response = await axios.get(
-                "http://127.0.0.1:8000/api/jobs/all/",
-                {
-                    params: {
-                        search,
-                        location,
-                        job_type: jobType,
-                        page: page
-                    }
+            const response = await api.get("/api/jobs/all/", {
+                params: {
+                    search,
+                    location,
+                    job_type: jobType,
+                    page: page
                 }
-            )
+            })
 
             setJobs(response.data.results)
             setNext(response.data.next)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import axios from "axios"
+import api, { baseURL } from "../api"
 import "../styles/AccountPreferences.css"
 
 function AccountPreferences() {
@@ -20,63 +20,47 @@ function AccountPreferences() {
 
     useEffect(() => {
 
-        const token = localStorage.getItem("access")
+        api.get("/api/jobs/profile/")
 
-        axios.get(
-
-            "http://127.0.0.1:8000/api/jobs/profile/",
-
-            {
-
-                headers:{
-
-                    Authorization:`Bearer ${token}`
-
-                }
-
-            }
-
-        )
-
-        .then(res=>{
+        .then(res => {
 
             setProfile({
 
-                full_name:res.data.full_name || "",
+                full_name: res.data.full_name || "",
 
-                username:res.data.username,
+                username: res.data.username,
 
-                email:res.data.email,
+                email: res.data.email,
 
-                phone:res.data.phone || "",
+                phone: res.data.phone || "",
 
-                profile_photo:res.data.profile_photo
+                profile_photo: res.data.profile_photo
 
             })
 
         })
 
-    },[])
+    }, [])
 
-    const handleChange=(e)=>{
+    const handleChange = (e) => {
 
         setProfile({
 
             ...profile,
 
-            [e.target.name]:e.target.value
+            [e.target.name]: e.target.value
 
         })
 
     }
 
-    const handleSave=()=>{
+    const handleSave = () => {
 
         alert("Profile Update API Next")
 
     }
 
-    return(
+    return (
 
         <div className="account-page">
 
@@ -102,7 +86,7 @@ function AccountPreferences() {
 
                         <img
 
-                            src={`http://127.0.0.1:8000${profile.profile_photo}`}
+                            src={`${baseURL}${profile.profile_photo}`}
 
                             className="profile-photo"
 

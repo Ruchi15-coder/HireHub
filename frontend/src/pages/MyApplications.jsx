@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import axios from "axios"
+import api from "../api"
 import "../styles/applications.css"
 
 function MyApplications() {
@@ -9,19 +9,11 @@ function MyApplications() {
     
     useEffect(() => {
 
-        const token =
-            localStorage.getItem("access")
-        console.log("TOKEN:", token)
+        
 
-        axios.get(
-            "http://127.0.0.1:8000/api/jobs/my-applications/",
-            {
-                headers: {
-                    Authorization:
-                        `Bearer ${token}`
-                }
-            }
-        )
+        api.get(`/api/jobs/my-applications/`)
+            
+        
         .then((response) => {
 
             console.log(response.data)

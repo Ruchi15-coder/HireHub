@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import axios from "axios"
+import api, {baseURL} from "../api"
 import { Link } from "react-router-dom"
 
 function MyCompanies() {
@@ -10,13 +10,9 @@ function MyCompanies() {
 
         const token = localStorage.getItem("access")
 
-        axios.get(
-            "http://127.0.0.1:8000/api/jobs/companies/",
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
+        api.get(
+            `/api/jobs/companies/`,
+            
         )
         .then((response) => {
 
@@ -83,7 +79,7 @@ function MyCompanies() {
                                 company.logo &&
 
                                 <img
-                                   src={`http://127.0.0.1:8000${company.logo}`}
+                                   src={`${baseURL}${company.logo}`}
                                     alt={company.name}
                                     width="80"
                                 />

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import axios from "axios"
+import api from "../api"
 import { useNavigate } from "react-router-dom"
 
 function CreateCompany() {
@@ -22,8 +22,6 @@ function CreateCompany() {
     const handleSubmit = async (e) => {
 
         e.preventDefault()
-
-        const token = localStorage.getItem("access")
 
         const formData = new FormData()
 
@@ -49,16 +47,10 @@ function CreateCompany() {
 
         try {
 
-            await axios.post(
-                "http://127.0.0.1:8000/api/jobs/companies/create/",
-                formData,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
+            await api.post(
+                "/api/jobs/companies/create/",
+                formData
             )
-            console.log(company.logo)
 
             alert("Company Created Successfully!")
 

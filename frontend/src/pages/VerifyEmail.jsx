@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useLocation, Link } from "react-router-dom"
-import axios from "axios"
+import api from "../api"
 import { MailCheck, ArrowLeft } from "lucide-react"
 import "../styles/auth.css"
 
@@ -20,8 +20,6 @@ function VerifyEmail() {
 
     useEffect(() => {
 
-        // This screen only makes sense right after registration —
-        // if someone lands here directly, send them to register instead.
         if (!email) {
             navigate("/register")
         }
@@ -43,8 +41,8 @@ function VerifyEmail() {
 
         try {
 
-            await axios.post(
-                "http://127.0.0.1:8000/api/verify-email/resend-otp/",
+            await api.post(
+                "/api/verify-email/resend-otp/",
                 { email }
             )
 
@@ -78,8 +76,8 @@ function VerifyEmail() {
 
         try {
 
-            await axios.post(
-                "http://127.0.0.1:8000/api/verify-email/",
+            await api.post(
+                "/api/verify-email/",
                 { email, otp }
             )
 

@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api, { baseURL } from "../api";
 import { Link } from "react-router-dom";
 import "../styles/dashboard.css";
-
-/* ---------- Inline icon set (no extra dependency needed) ---------- */
-/* Simple stroke-based icons, 24x24, currentColor so they inherit the
-   badge tint set in CSS. Swap for lucide-react later if you install it. */
 
 const IconBriefcase = () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -77,17 +73,8 @@ function Dashboard() {
     }, []);
 
     const fetchDashboard = async () => {
-        const token = localStorage.getItem("access");
-
         try {
-            const response = await axios.get(
-                "http://127.0.0.1:8000/api/jobs/dashboard/",
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await api.get("/api/jobs/dashboard/");
 
             setStats(response.data);
             setCompanies(response.data.companies || []);
@@ -107,8 +94,6 @@ function Dashboard() {
     return (
         <div className="dashboard">
 
-            {/* Header */}
-
             <div className="dashboard-header">
                 <div>
                     <h1>
@@ -120,8 +105,6 @@ function Dashboard() {
                     </p>
                 </div>
             </div>
-
-            {/* Stats */}
 
             <div className="stats-grid">
 
@@ -162,8 +145,6 @@ function Dashboard() {
                 </div>
 
             </div>
-
-            {/* Recent Jobs */}
 
             <section className="recent-jobs">
 
@@ -224,8 +205,6 @@ function Dashboard() {
 
             </section>
 
-            {/* Companies */}
-
             <section className="companies-section">
 
                 <div className="section-header">
@@ -270,7 +249,7 @@ function Dashboard() {
                                             company.logo ? (
 
                                                 <img
-                                                    src={`http://127.0.0.1:8000${company.logo}`}
+                                                    src={`${baseURL}${company.logo}`}
                                                     alt={company.name}
                                                     className="company-logo"
                                                 />
