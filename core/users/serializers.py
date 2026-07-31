@@ -4,6 +4,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.password_validation import validate_password
 from .models import User, EmailVerificationOTP, send_verification_email
+import traceback
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model= User
@@ -48,12 +49,19 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.set_password(
             validated_data['password']
         )
- 
+
         user.save()
- 
-        # Fire off the verification OTP right after account creation
-        send_verification_email(user)
- 
+
+        # Fire off the verification OTP right after account creation.
+        # Wrapped in try/except so a failing email (bad SMTP creds, Gmail
+        # blocking the server, etc.) doesn't crash the whole registration —
+        # the user account should still get created even if the email fails.
+        try:
+            send_verification_email(user)
+        except Exception as e:
+            print(f"Verification email failed for {user.email}: {e}")
+            traceback.print_exc()
+
         return user
 
 class VerifyEmailSerializer(serializers.Serializer):
