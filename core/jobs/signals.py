@@ -12,7 +12,7 @@ def create_notification(
 ):
     if created:
         Notification.objects.create(
-            user=instance.job.created_by,
+            user=instance.job.company.owner,
             message=f"{instance.applicant.username} applied for {instance.job.title}"
         )
         
