@@ -6,7 +6,7 @@ class JOBSerializer(serializers.ModelSerializer):
     
 
     created_by_username = serializers.CharField(
-        source="created_by.username",
+        source= "company.owner.username",
         read_only=True
     )
     company_name = serializers.CharField(
@@ -19,15 +19,12 @@ class JOBSerializer(serializers.ModelSerializer):
     read_only=True
 )
 
-    created_by_username = serializers.CharField(
-    source="company.owner.username",
-    read_only=True
-)
+    
 
     class Meta:
         model = JOB
         fields = "__all__"
-        read_only_fields = ["created_by"]
+        
 class ApplicationSerializer(serializers.ModelSerializer):
 
     applicant_name = serializers.CharField(
