@@ -14,8 +14,9 @@ from pathlib import Path
 from datetime import timedelta
 from dotenv import load_dotenv
 import os
-print("EMAIL USER:", os.environ.get("EMAIL_HOST_USER"))
-print("EMAIL PASS LENGTH:", len(os.environ.get("EMAIL_HOST_PASSWORD", "")))
+from decouple import config
+SECRET_KEY = config("SECRET_KEY")
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,10 +26,10 @@ load_dotenv()
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-a!acepg#7y+!=)8k@k@9ahtvuo^015sx2bgk7oio3bcx(*pra!'
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config("DEBUG", default=False, cast=bool)
 
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS",  "127.0.0.1,localhost").split(",")
 
@@ -138,7 +139,10 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS':
         'drf_spectacular.openapi.AutoSchema',
 }
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "https://your-frontend.vercel.app",
+]
 
 
 SIMPLE_JWT = {
