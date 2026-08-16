@@ -99,6 +99,11 @@ class PasswordResetOTP(models.Model):
 
 
 class EmailVerificationOTP(models.Model):
+    # How many wrong guesses are allowed before this OTP is locked.
+    MAX_ATTEMPTS = 5
+    # Minimum seconds between resend requests, enforced at the view layer.
+    RESEND_COOLDOWN_SECONDS = 60
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -108,6 +113,8 @@ class EmailVerificationOTP(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     is_used = models.BooleanField(default=False)
+    # Number of failed verification attempts against this OTP.
+    attempts = models.PositiveIntegerField(default=0)
  
     @staticmethod
     def generate_code():
@@ -126,9 +133,23 @@ class EmailVerificationOTP(models.Model):
         )
  
         return instance, code
+
+    def is_locked(self):
+        # Too many wrong guesses -> this OTP can no longer be used.
+        return self.attempts >= self.MAX_ATTEMPTS
+
+    def register_failed_attempt(self):
+        # Count a wrong guess and, once the cap is hit, burn the OTP so it
+        # can't be used even if the correct code is later supplied.
+        self.attempts += 1
+        if self.attempts >= self.MAX_ATTEMPTS:
+            self.is_used = True
+        self.save(update_fields=["attempts", "is_used"])
  
     def check_code(self, code):
         if self.is_used:
+            return False
+        if self.is_locked():
             return False
         if timezone.now() > self.expires_at:
             return False
@@ -150,4 +171,3 @@ def send_verification_email(user):
         from_email=dj_settings.DEFAULT_FROM_EMAIL,
         recipient_list=[user.email],
     )
- 
