@@ -79,7 +79,16 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
 
+        # super().validate() authenticates the credentials and sets self.user.
         data = super().validate(attrs)
+
+        # Block token issuance for accounts that haven't verified their email.
+        # This is the single chokepoint every login passes through, so an
+        # unverified user can never obtain access/refresh tokens.
+        if not self.user.is_email_verified:
+            raise serializers.ValidationError(
+                {"detail": "Email not verified. Please verify your email before logging in."}
+            )
 
         data["username"] = self.user.username
         data["role"] = self.user.role
@@ -135,4 +144,3 @@ class VerifyOTPSerializer(serializers.Serializer):
         write_only=True,
         validators=[validate_password]
     )
- 
