@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -247,16 +248,38 @@ class VerifyEmailView(APIView):
                 status=status.HTTP_200_OK
             )
  
-        latest_otp = user.email_verification_otps.filter(is_used=False).order_by("-created_at").first()
+        # Newest OTP overall (including used/locked ones) so that a locked
+        # OTP still produces a clear "too many attempts" response rather than
+        # a generic invalid one.
+        latest_otp = user.email_verification_otps.order_by("-created_at").first()
  
-        if not latest_otp or not latest_otp.check_code(otp):
+        if not latest_otp:
+            return invalid_response
+
+        # If the OTP is locked (too many wrong guesses) or already consumed,
+        # refuse without revealing whether the submitted code was right.
+        if latest_otp.is_locked():
+            return Response(
+                {"detail": "Too many incorrect attempts. Please request a new code."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS
+            )
+
+        if not latest_otp.check_code(otp):
+            # Wrong (or expired) code: count the attempt. Once the cap is hit,
+            # register_failed_attempt() burns the OTP so it can't be reused.
+            latest_otp.register_failed_attempt()
+            if latest_otp.is_locked():
+                return Response(
+                    {"detail": "Too many incorrect attempts. Please request a new code."},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS
+                )
             return invalid_response
  
         latest_otp.is_used = True
-        latest_otp.save()
+        latest_otp.save(update_fields=["is_used"])
  
         user.is_email_verified = True
-        user.save()
+        user.save(update_fields=["is_email_verified"])
  
         return Response(
             {"detail": "Email verified successfully."},
@@ -285,6 +308,19 @@ class ResendVerificationOTPView(APIView):
                 {"detail": "Email already verified."},
                 status=status.HTTP_200_OK
             )
+
+        # Cooldown: refuse if the most recent OTP was issued too recently.
+        # Prevents email-bombing a victim and SMTP-quota abuse.
+        last_otp = user.email_verification_otps.order_by("-created_at").first()
+        if last_otp:
+            elapsed = (timezone.now() - last_otp.created_at).total_seconds()
+            cooldown = EmailVerificationOTP.RESEND_COOLDOWN_SECONDS
+            if elapsed < cooldown:
+                wait = int(cooldown - elapsed)
+                return Response(
+                    {"detail": f"Please wait {wait} seconds before requesting another code."},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS
+                )
  
         send_verification_email(user)
  
@@ -292,4 +328,3 @@ class ResendVerificationOTPView(APIView):
             {"detail": "Verification code resent."},
             status=status.HTTP_200_OK
         )
- 
