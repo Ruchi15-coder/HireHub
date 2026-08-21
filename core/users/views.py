@@ -7,13 +7,13 @@ from django.core.mail import send_mail
 from django.conf import settings as dj_settings
 from .models import User, PasswordResetOTP
 from .serializers import UserSerializer, RegisterSerializer, MyTokenObtainPairSerializer, ChangePasswordSerializer, RequestOTPSerializer, PublicUserSerializer, VerifyOTPSerializer
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework.parsers import MultiPartParser, FormParser
 from .models import User, EmailVerificationOTP, send_verification_email
 from .serializers import VerifyEmailSerializer, ResendVerificationSerializer
-
+from .pagination import UserListPagination
 class RegisterUser(APIView):
     def post(self, request):
         serializer= RegisterSerializer(data= request.data)
@@ -32,10 +32,13 @@ class RegisterUser(APIView):
             status=status.HTTP_400_BAD_REQUEST
         )
 class UserListView(APIView):
+    permission_classes = [IsAdminUser]
     def get(self, request):
-        users= User.objects.all()
-        serializer= UserSerializer(users, many= True)
-        return Response(serializer.data)
+        users = User.objects.all().order_by("id")
+        paginator = UserListPagination()
+        page = paginator.paginate_queryset(users, request)
+        serializer = UserSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
 class ProfileView(APIView):
     permission_classes= [IsAuthenticated]
     def get(self, request):

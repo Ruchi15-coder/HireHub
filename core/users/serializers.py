@@ -116,8 +116,7 @@ class PublicUserSerializer(serializers.ModelSerializer):
 
             "github",
 
-            "resume"
-
+            
         ]
 class ChangePasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(write_only=True, required=True)
