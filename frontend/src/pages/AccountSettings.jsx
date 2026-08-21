@@ -108,11 +108,7 @@ const fetchProfile = async () => {
     try {
 
         const response = await api.get("/api/pprofile/")
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
+            
         
 
         console.log("Response:", response.data)
@@ -145,15 +141,7 @@ const fetchProfile = async () => {
 
              const response = await api.get("/api/companies/")
 
-                {
-
-                    headers: {
-
-                        Authorization: `Bearer ${token}`
-
-                    }
-
-                }
+               
 
             
 
@@ -217,18 +205,10 @@ const handleSave = async () => {
 
         setSaving(true)
 
-        const response = await api.get("/api/pprofile/")
+        const response = await api.patch("/api/pprofile/")
             formData,
 
-            {
-
-                headers:{
-
-                    Authorization:`Bearer ${token}`
-
-                }
-
-            }
+            
 
         
 
@@ -264,15 +244,7 @@ const handleSave = async () => {
 
                 companySettings,
 
-                {
-
-                    headers: {
-
-                        Authorization: `Bearer ${token}`
-
-                    }
-
-                }
+            
 
             
 

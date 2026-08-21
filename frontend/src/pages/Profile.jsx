@@ -20,7 +20,7 @@ function Profile() {
 
     useEffect(() => {
 
-        const token = localStorage.getItem("access")
+      
 
         api.get(
             `/api/profile/`,
@@ -52,8 +52,7 @@ function Profile() {
 
     const handleSave = async () => {
 
-        const token = localStorage.getItem("access")
-
+        
         const formData = new FormData()
 
         formData.append("username", username)
@@ -74,15 +73,12 @@ function Profile() {
 
         try {
 
-            const response = await api.patch(
-                `/api/pprofile/`,
-                formData,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            )
+            
+                    
+                const response = await api.patch(url, data)
+                    
+                
+        
 
             setUser(response.data)
 
