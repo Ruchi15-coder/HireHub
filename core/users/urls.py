@@ -4,6 +4,7 @@ from users.views import LoginView
 from .views import ChangePasswordView
 from .views import RequestPasswordResetOTPView, VerifyOTPAndResetPasswordView
 from .views import VerifyEmailView, ResendVerificationOTPView
+from rest_framework_simplejwt.views import TokenRefreshView
 urlpatterns = [
     path('register/', RegisterUser.as_view()),
     path('users/', UserListView.as_view()),
@@ -14,6 +15,7 @@ urlpatterns = [
     "login/",
     LoginView.as_view(),
 ),
+    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path(
     "upload-resume/",
     UploadResumeView.as_view()

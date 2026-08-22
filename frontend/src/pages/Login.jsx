@@ -36,15 +36,7 @@ function Login() {
             )
 
             // Fetch Profile
-             const profileResponse = await api.get(
-                "/api/pprofile/",
-                {
-                    headers: {
-                        Authorization:
-                            `Bearer ${response.data.access}`
-                    }
-                }
-            )
+            const profileResponse = await api.get("/api/pprofile/")
 
             // Store User Info
             localStorage.setItem(
