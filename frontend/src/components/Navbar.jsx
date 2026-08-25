@@ -15,9 +15,9 @@ import "../styles/Navbar.css";
 
 function Navbar() {
 
-    const token = localStorage.getItem("access");
+    const token = localStorage.getItem("username");
     const role = localStorage.getItem("role");
-    const username = localStorage.getItem("username");
+    
 
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -26,7 +26,7 @@ function Navbar() {
     const handleLogout = () => {
 
         localStorage.removeItem("access");
-        localStorage.removeItem("refresh");
+    
         localStorage.removeItem("username");
         localStorage.removeItem("role");
 
