@@ -14,6 +14,9 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from .models import User, EmailVerificationOTP, send_verification_email
 from .serializers import VerifyEmailSerializer, ResendVerificationSerializer
 from .pagination import UserListPagination
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 class RegisterUser(APIView):
     def post(self, request):
         serializer= RegisterSerializer(data= request.data)
@@ -47,6 +50,63 @@ class ProfileView(APIView):
 # Create your views here.
 class LoginView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
+
+    def post(self, request, *args, **kwargs):
+        # Let the parent do the real work: verify credentials, build tokens.
+        response = super().post(request, *args, **kwargs)
+
+        # response.data currently holds {"access": ..., "refresh": ..., "username", "role"}
+        refresh_token = response.data.get("refresh")
+
+        if refresh_token:
+            # Move the refresh token OUT of the JSON body and INTO an httpOnly cookie.
+            response.set_cookie(
+                key="refresh_token",
+                value=refresh_token,
+                httponly=True,      # JavaScript cannot read it -> safe from XSS
+                secure=False,       # local dev is http; set True in production (HTTPS)
+                samesite="Lax",     # browser only attaches it on same-site requests -> CSRF defense
+                max_age=7 * 24 * 60 * 60,  # 7 days, matching the refresh token lifetime
+                path="/",
+            )
+            # Remove the refresh token from the response body so it never touches localStorage.
+            del response.data["refresh"]
+
+        return response
+class CookieTokenRefreshView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        # Read the refresh token from the httpOnly cookie (not the body).
+        refresh_token = request.COOKIES.get("refresh_token")
+
+        if not refresh_token:
+            return Response(
+                {"detail": "No refresh token."},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        # Validate it and issue a new access token.
+        serializer = TokenRefreshSerializer(data={"refresh": refresh_token})
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError:
+            return Response(
+                {"detail": "Invalid or expired refresh token."},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        return Response(serializer.validated_data, status=status.HTTP_200_OK)
+
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        # Clear the refresh cookie so the session truly ends.
+        response = Response({"detail": "Logged out."}, status=status.HTTP_200_OK)
+        response.delete_cookie("refresh_token", path="/")
+        return response
 
 class UploadResumeView(APIView):
 

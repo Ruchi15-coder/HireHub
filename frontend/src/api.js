@@ -1,66 +1,52 @@
 import axios from "axios"
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
+const baseURL = import.meta.env.VITE_API_BASE_URL ||  "http://localhost:8000"
+
+// Access token lives here, in memory only — NOT in localStorage.
+// Cleared automatically when the tab closes or reloads (cookie restores it).
+let accessToken = null
+
+export const setAccessToken = (token) => { accessToken = token }
+export const getAccessToken = () => accessToken
 
 const api = axios.create({
-    baseURL
+    baseURL,
+    withCredentials: true,   // send/receive cookies (the httpOnly refresh cookie)
 })
 
-// Request interceptor: attach the access token to every outgoing request.
+// Request interceptor: attach the in-memory access token.
 api.interceptors.request.use((config) => {
-    const token = localStorage.getItem("access")
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`
+    if (accessToken) {
+        config.headers.Authorization = `Bearer ${accessToken}`
     }
     return config
 })
 
-// Response interceptor: on a 401, try refreshing the access token once,
-// then retry the original request transparently ("silent refresh").
+// Response interceptor: on 401, refresh using the cookie, then retry once.
 api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config
 
-        // Only attempt refresh on a 401, and only once per request
-        // (the _retry flag prevents an infinite loop).
         if (
-            error.response &&
-            error.response.status === 401 &&
-            !originalRequest._retry
-        ) {
-            originalRequest._retry = true
-
-            const refresh = localStorage.getItem("refresh")
-
-            // No refresh token -> can't recover; send user to login.
-            if (!refresh) {
-                localStorage.clear()
-                window.location.href = "/login"
-                return Promise.reject(error)
-            }
-
-            try {
-                // Use a bare axios call (not `api`) so this request itself
-                // doesn't get intercepted and loop.
-                const res = await axios.post(
-                    `${baseURL}/api/token/refresh/`,
-                    { refresh }
-                )
-
-                const newAccess = res.data.access
-                localStorage.setItem("access", newAccess)
-
-                // Update the failed request with the new token and retry it.
-                originalRequest.headers.Authorization = `Bearer ${newAccess}`
-                return api(originalRequest)
-            } catch (refreshError) {
-                // Refresh failed (expired/invalid) -> force re-login.
-                localStorage.clear()
-                window.location.href = "/login"
-                return Promise.reject(refreshError)
-            }
+    error.response?.status === 401 &&
+    !originalRequest._retry &&
+    !originalRequest.url.includes("/token/refresh/")
+) {
+    originalRequest._retry = true
+    try {
+        const res = await axios.post(`${baseURL}/api/token/refresh/`, {}, { withCredentials: true })
+        setAccessToken(res.data.access)
+        originalRequest.headers.Authorization = `Bearer ${res.data.access}`
+        return api(originalRequest)
+    } catch (refreshError) {
+        setAccessToken(null)
+        if (!window.location.pathname.includes("/login")) {
+            window.location.href = "/login"
         }
+        return Promise.reject(refreshError)
+    }
+}
 
         return Promise.reject(error)
     }

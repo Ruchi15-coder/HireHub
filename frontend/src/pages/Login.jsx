@@ -2,11 +2,13 @@ import { useState } from "react"
 import api from "../api"
 import { useNavigate, Link } from "react-router-dom"
 import "../styles/login.css"
+import { setAccessToken } from "../api"  
 
 function Login() {
 
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
+   
 
     const navigate = useNavigate()
 
@@ -25,16 +27,9 @@ function Login() {
             )
 
             // Store Tokens
-            localStorage.setItem(
-                "access",
-                response.data.access
-            )
+            setAccessToken(response.data.access)
 
-            localStorage.setItem(
-                "refresh",
-                response.data.refresh
-            )
-
+            
             // Fetch Profile
             const profileResponse = await api.get("/api/pprofile/")
 
