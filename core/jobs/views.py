@@ -64,7 +64,7 @@ class JobListView(ListAPIView):
     ]
 
 class JobDetailView(APIView):
-    parser_classes = [MultiPartParser, FormParser]
+   
     
     def put(self, request, pk):
         if not request.user.is_authenticated:
