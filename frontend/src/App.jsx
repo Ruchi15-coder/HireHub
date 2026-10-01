@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react"
+import axios from "axios"
+import { baseURL, setAccessToken } from "./api"
 import Navbar from "./components/Navbar"
 import Home from "./pages/Home"
 import Jobs from "./pages/Jobs"
@@ -30,6 +33,33 @@ import {
 } from "react-router-dom"
 
 function App() {
+        const [authReady, setAuthReady] = useState(false)
+
+    useEffect(() => {
+        // On startup/reload the in-memory access token is empty.
+        // If a refresh cookie exists, silently get a fresh access token.
+        const restore = async () => {
+            try {
+                const res = await axios.post(
+                    `${baseURL}/api/token/refresh/`,
+                    {},
+                    { withCredentials: true }
+                )
+                setAccessToken(res.data.access)
+            } catch {
+                // No valid cookie -> stay logged out; that's fine.
+            } finally {
+                setAuthReady(true)
+            }
+        }
+        restore()
+    }, [])
+
+    // Don't render routes until we've tried to restore the session,
+    // so ProtectedRoutes doesn't redirect during the brief startup gap.
+    if (!authReady) {
+        return null   // or a simple loading spinner
+    }
     return (
         <>
             <Navbar />

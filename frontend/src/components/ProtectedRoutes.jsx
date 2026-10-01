@@ -2,10 +2,10 @@ import { Navigate } from "react-router-dom"
 
 function ProtectedRoutes({ children }) {
 
-    const token =
-        localStorage.getItem("access")
+    const isLoggedIn =
+        localStorage.getItem("username")
 
-    if (!token) {
+    if (!isLoggedIn) {
         return <Navigate to="/login" />
     }
 

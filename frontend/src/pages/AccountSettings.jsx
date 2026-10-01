@@ -205,8 +205,8 @@ const handleSave = async () => {
 
         setSaving(true)
 
-        const response = await api.patch("/api/pprofile/")
-            formData,
+        const response = await api.patch("/api/pprofile/",
+            formData,)
 
             
 
