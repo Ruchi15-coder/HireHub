@@ -18,6 +18,7 @@ from .models import Application, Notification
 from .serializers import ApplicationSerializer, NotificationSerializer
 from .utils import notify_status_change
 from rest_framework import generics
+import django_filters
 class JobCreateView(APIView):
     permission_classes = [IsRecruiter]
     parser_classes = [MultiPartParser, FormParser]
@@ -45,6 +46,14 @@ class JobCreateView(APIView):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
          )
+class JobFilter(django_filters.FilterSet):
+    # Recruiters type locations freely ("mumbai", "Navi Mumbai"),
+    # so match case-insensitively and partially
+    location = django_filters.CharFilter(field_name="location", lookup_expr="icontains")
+
+    class Meta:
+        model = JOB
+        fields = ["location", "job_type"]
 class JobListView(ListAPIView):
     queryset= JOB.objects.all().order_by('-created_at')
     serializer_class= JOBSerializer
@@ -55,18 +64,14 @@ class JobListView(ListAPIView):
     ]
     search_fields= [
         'title',
-        'company_name',
+        'company__name',
         'description'
     ]
-    filterset_fields = [
-        'location',
-        'job_type'
-    ]
-
+    filterset_class = JobFilter
 class JobDetailView(APIView):
    
     
-    def put(self, request, pk):
+    def patch(self, request, pk):
         if not request.user.is_authenticated:
             return Response(
                 {"error": "Login required"},
@@ -76,7 +81,7 @@ class JobDetailView(APIView):
         if job.company.owner != request.user:
             return Response( {"error": "You can only update your own jobs"},
             status=status.HTTP_403_FORBIDDEN)
-        serializer = JOBSerializer(job, data=request.data)
+        serializer = JOBSerializer(job, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
@@ -468,8 +473,8 @@ class CompanyDetail(APIView):
                 status="rejected"
             ).count(),
 
-            "pending": applications.filter(
-                status="pending"
+           "pending": applications.exclude(
+                status__in=["accepted", "rejected"]
             ).count()
 
         }
@@ -515,7 +520,7 @@ class UpdateCompany(APIView):
 
             return Response(serializer.data)
 
-        return Response(serializer.errors)
+        return Response(serializer.errors,  status=status.HTTP_400_BAD_REQUEST)
 class DeleteCompany(APIView):
 
     permission_classes = [IsAuthenticated]

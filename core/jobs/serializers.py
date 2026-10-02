@@ -24,6 +24,7 @@ class JOBSerializer(serializers.ModelSerializer):
     class Meta:
         model = JOB
         fields = "__all__"
+        read_only_fields = ["company"]
         
 class ApplicationSerializer(serializers.ModelSerializer):
 
