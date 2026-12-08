@@ -44,6 +44,7 @@ function Profile() {
         .catch((error) => {
 
             console.log(error)
+                       
             setLoading(false)
 
         })
@@ -75,7 +76,7 @@ function Profile() {
 
             
                     
-                const response = await api.patch(url, data)
+                const response = await api.patch(`/api/pprofile/`, formData)
                     
                 
         
@@ -89,11 +90,8 @@ function Profile() {
         }
 
         catch (error) {
-
-            console.log(error.response.data)
-
-            alert("Failed to update profile")
-
+            console.log(error.response?.data)
+            alert("Failed to update profile: " + JSON.stringify(error.response?.data))
         }
 
     }
@@ -150,9 +148,7 @@ function Profile() {
 
                             <input
                                 value={email}
-                                onChange={(e) =>
-                                    setEmail(e.target.value)
-                                }
+                                readOnly
                             />
 
                             <br /><br />

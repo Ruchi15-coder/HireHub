@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 
-import random
+import secrets
 from django.db import models
 from django.conf import settings
 from django.contrib.auth.hashers import make_password, check_password
@@ -61,6 +61,9 @@ class User(AbstractUser):
 # Create your models here.
 
 class PasswordResetOTP(models.Model):
+    # How many wrong guesses are allowed before this OTP is locked
+    MAX_ATTEMPTS = 5
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -70,32 +73,47 @@ class PasswordResetOTP(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     is_used = models.BooleanField(default=False)
- 
+    # Number of wrong guesses against this OTP
+    attempts = models.PositiveIntegerField(default=0)
+
     @staticmethod
     def generate_code():
-        return str(random.randint(100000, 999999))  # 6-digit OTP
- 
+        # secrets = unpredictable randomness, made for security codes
+        return str(secrets.randbelow(900000) + 100000)  # 6-digit OTP
+
     @classmethod
     def create_for_user(cls, user, valid_minutes=10):
         # invalidate any earlier unused OTPs for this user first
         cls.objects.filter(user=user, is_used=False).update(is_used=True)
- 
         code = cls.generate_code()
- 
         instance = cls.objects.create(
             user=user,
             otp_hash=make_password(code),
             expires_at=timezone.now() + timedelta(minutes=valid_minutes)
         )
- 
         return instance, code  # code returned once, in plaintext, to email it
- 
+
+    def is_locked(self):
+        return self.attempts >= self.MAX_ATTEMPTS
+
+    def register_failed_attempt(self):
+        # Count a wrong guess; at the limit, burn the OTP for good
+        self.attempts += 1
+        if self.attempts >= self.MAX_ATTEMPTS:
+            self.is_used = True
+        self.save(update_fields=["attempts", "is_used"])
+
     def check_code(self, code):
         if self.is_used:
             return False
+        if self.is_locked():
+            return False
         if timezone.now() > self.expires_at:
             return False
-        return check_password(code, self.otp_hash)
+        return check_password(code, self.otp_hash)  # 6-digit OTP
+ 
+    # code returned once, in plaintext, to email it
+ 
 
 
 class EmailVerificationOTP(models.Model):
@@ -118,7 +136,7 @@ class EmailVerificationOTP(models.Model):
  
     @staticmethod
     def generate_code():
-        return str(random.randint(100000, 999999))
+        return str(secrets.randbelow(900000) + 100000)
  
     @classmethod
     def create_for_user(cls, user, valid_minutes=10):

@@ -57,12 +57,19 @@ function Login() {
         }
 
         catch (error) {
+    console.log(error)
 
-            console.log(error)
+    // The server's reply lives in error.response.data
+    const detail = error.response?.data?.detail
+    // DRF sends "detail" as a string (401) or as a list (400)
+    const message = Array.isArray(detail) ? detail[0] : detail
 
-            alert("Invalid Credentials")
-
-        }
+    alert(message || "Login failed. Please try again.")
+        // An unverified account can't log in yet: take the user to verify it
+    if (message?.includes("not verified")) {
+        navigate("/verify-email")
+    }
+}
 
     }
 

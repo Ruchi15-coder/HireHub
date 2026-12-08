@@ -6,7 +6,7 @@ function ProtectedRoutes({ children }) {
         localStorage.getItem("username")
 
     if (!isLoggedIn) {
-        return <Navigate to="/login" />
+        return <Navigate to="/login" replace/>
     }
 
     return children

@@ -139,7 +139,7 @@ const fetchProfile = async () => {
 
         try {
 
-             const response = await api.get("/api/companies/")
+             const response = await api.get("/api/jobs/companies/")
 
                
 
@@ -206,7 +206,7 @@ const handleSave = async () => {
         setSaving(true)
 
         const response = await api.patch("/api/pprofile/",
-            formData,)
+            formData)
 
             
 
@@ -240,15 +240,9 @@ const handleSave = async () => {
             setSavingCompany(true)
 
            
-            await api.patch("/api/recruiter-settings/", companySettings)
-
-                companySettings,
-
-            
-
-            
-
-            alert("Company Settings Updated Successfully")
+            // No backend endpoint exists for recruiter settings yet,
+// so tell the truth instead of calling a URL that returns 404
+alert("Recruiter settings can't be saved yet. This feature is coming in a later update.")
 
         }
 
@@ -530,26 +524,12 @@ const toggleSection = (section) => {
 
     />
 
+    
     <input
-
         className="settings-input"
-
         placeholder="Email"
-
         value={profile.email}
-
-        onChange={(e)=>
-
-            setProfile({
-
-                ...profile,
-
-                email:e.target.value
-
-            })
-
-        }
-
+        readOnly
     />
 
     <textarea

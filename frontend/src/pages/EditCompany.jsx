@@ -32,7 +32,7 @@ function EditCompany() {
 
         try {
 
-            const response = await api.get(`/api/company/${id}/`)
+            const response = await api.get(`/api/jobs/companies/${id}/`)
 
             const company = response.data.company
 
@@ -94,7 +94,7 @@ function EditCompany() {
 
             await api.patch(
 
-                `/api/company/${id}/edit/`,
+                `/api/jobs/companies/${id}/update/`,
 
                 data
 

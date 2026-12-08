@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
+import api, { setAccessToken } from "../api";
 import {
     User,
     Menu,
@@ -15,26 +15,33 @@ import "../styles/Navbar.css";
 
 function Navbar() {
 
-    const token = localStorage.getItem("username");
+    
     const role = localStorage.getItem("role");
-    const username= localStorage.getItem("username")
+    const username = localStorage.getItem("username");
+    const token = username;
     
 
     const [menuOpen, setMenuOpen] = useState(false);
 
     const navigate = useNavigate();
 
-    const handleLogout = () => {
-
+    const handleLogout = async () => {
+    try {
+        // Only the server can delete the httpOnly refresh cookie
+        await api.post("/api/logout/");
+    } catch (error) {
+        console.log("Logout request failed:", error);
+    } finally {
+        // finally runs whether the request worked or not
+        setAccessToken(null);
         localStorage.removeItem("access");
-    
         localStorage.removeItem("username");
         localStorage.removeItem("role");
-
+        localStorage.removeItem("profile_photo");
         setMenuOpen(false);
-
         navigate("/login");
-    };
+    }
+};
 
     return (
 

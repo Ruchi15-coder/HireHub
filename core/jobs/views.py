@@ -143,7 +143,7 @@ class ApplyJobView(APIView):
 class JobApplicationView(APIView):
     permission_classes= [IsAuthenticated]
     def get(self, request, pk):
-        job = JOB.objects.get(id=pk)
+        job = get_object_or_404(JOB, pk=pk)
 
         if job.company.owner != request.user:
             return Response(

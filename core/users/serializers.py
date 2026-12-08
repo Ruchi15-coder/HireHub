@@ -4,7 +4,10 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.password_validation import validate_password
 from .models import User, EmailVerificationOTP, send_verification_email
-import traceback
+import logging
+from smtplib import SMTPException
+
+logger = logging.getLogger(__name__)
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model= User
@@ -19,6 +22,21 @@ class UserSerializer(serializers.ModelSerializer):
     "linkedin",
 
     "github"]
+        read_only_fields = ["role", "email"]
+    MAX_RESUME_SIZE = 5 * 1024 * 1024  # 5 MB
+
+    def validate_resume(self, file):
+        if not file:
+            return file
+        if not file.name.lower().endswith(".pdf"):
+            raise serializers.ValidationError("Resume must be a PDF file.")
+        if file.size > self.MAX_RESUME_SIZE:
+            raise serializers.ValidationError("Resume must be 5 MB or smaller.")
+        # ".pdf" is only part of the name; real PDF files start with "%PDF-"
+        if file.read(5) != b"%PDF-":
+            raise serializers.ValidationError("This file is not a real PDF.")
+        file.seek(0)  # rewind, so the whole file gets saved
+        return file
         
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -34,9 +52,17 @@ class RegisterSerializer(serializers.ModelSerializer):
  
         extra_kwargs = {
             'password': {
-                'write_only': True
+                'write_only': True,
+                'validators': [validate_password],
             }
         }
+    def validate_email(self, value):
+        # Save emails in lowercase, so "Ruchi@x.com" and "ruchi@x.com"
+        # can't become two different accounts
+        value = value.lower()
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return value
  
     def create(self, validated_data):
  
@@ -56,11 +82,13 @@ class RegisterSerializer(serializers.ModelSerializer):
         # Wrapped in try/except so a failing email (bad SMTP creds, Gmail
         # blocking the server, etc.) doesn't crash the whole registration —
         # the user account should still get created even if the email fails.
+                # Remember whether the email went out, so the view can tell the user
+        self.email_sent = True
         try:
             send_verification_email(user)
-        except Exception as e:
-            print(f"Verification email failed for {user.email}: {e}")
-            traceback.print_exc()
+        except (SMTPException, OSError):
+            self.email_sent = False
+            logger.exception("Verification email failed for user %s", user.pk)
 
         return user
 

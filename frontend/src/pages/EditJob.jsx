@@ -14,7 +14,13 @@ function EditJob() {
     const [location, setLocation] = useState("")
     const [jobType, setJobType] = useState("")
     const [salary, setSalary] = useState("")
-
+    const [formData, setFormData] = useState({
+        title: '',
+        company_name: '',
+        description: '',
+        location: '',
+        job_type: '',
+        salary: ''})
     useEffect(() => {
 
         api.get(`/api/jobs/${id}/`)
@@ -39,14 +45,13 @@ function EditJob() {
 
         try {
 
-            await api.put(`/api/jobs/${id}/`, {
-                title,
-                company_name: companyName,
-                description,
-                location,
-                job_type: jobType,
-                salary
-            })
+            await api.patch(`/api/jobs/${id}/`, {
+    title,
+    description,
+    location,
+    job_type: jobType,
+    salary
+})
 
             alert("Job Updated!")
 
@@ -58,7 +63,7 @@ function EditJob() {
 
             console.log(error)
 
-            alert("Update Failed")
+            alert("Update failed: " + JSON.stringify(error.response?.data))
 
         }
 

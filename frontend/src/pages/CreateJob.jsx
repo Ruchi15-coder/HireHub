@@ -26,7 +26,7 @@ function CreateJob() {
 
             try {
 
-                const response = await api.get("/api/companies/")
+                const response = await api.get("/api/jobs/companies/")
 
                 const data = response.data
 

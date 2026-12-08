@@ -35,7 +35,7 @@ function Register() {
 
         try {
 
-            await api.post(
+                        const response = await api.post(
                 "/api/register/",
                 {
                     username,
@@ -45,7 +45,9 @@ function Register() {
                 }
             )
 
-            navigate("/verify-email", { state: { email } })
+            navigate("/verify-email", {
+                state: { email, emailSent: response.data.email_sent }
+            })
 
         }
 

@@ -65,7 +65,7 @@ function CompanyDetail() {
 
             await api.delete(
 
-                `/api/jobs/company/${id}/delete/`
+                `/api/jobs/companies/${id}/delete/`
 
             )
 

@@ -13,10 +13,10 @@ function NotificationBell() {
 
     const fetchNotifications = async () => {
 
-        const token = localStorage.getItem("access")
+        const isLoggedIn = localStorage.getItem("username")
 
         // Not logged in — nothing to fetch, fail quietly.
-        if (!token) {
+       if (!isLoggedIn)  {
             setLoading(false)
             return
         }
@@ -82,7 +82,7 @@ function NotificationBell() {
         try {
 
             await api.patch(
-                `/api/notifications/${id}/read/`,
+                `/api/jobs/notifications/${id}/read/`,
                 
             )
 

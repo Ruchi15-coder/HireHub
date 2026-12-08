@@ -20,7 +20,7 @@ import CreateCompany from "./pages/CreateCompany"
 import CompanyDetail from "./pages/CompanyDetail"
 import EditCompany from "./pages/EditCompany"
 import AccountSettings from "./pages/AccountSettings"
-import AccountPreferences from "./pages/AccountPreferences"
+
 import UserProfile from "./pages/UserProfile"
 import ForgotPassword from "./pages/ForgotPassword"
 import ResetPassword from "./pages/ResetPassword"
@@ -29,14 +29,18 @@ import NotificationBell from "./pages/NotificationBell"
 import {
     BrowserRouter,
     Routes,
-    Route
+    Route,
+    Navigate
 } from "react-router-dom"
 
 function App() {
-        const [authReady, setAuthReady] = useState(false)
+        const [authReady, setAuthReady] = useState(() => !localStorage.getItem("username"))
+        
 
     useEffect(() => {
-        // On startup/reload the in-memory access token is empty.
+        if (!localStorage.getItem("username")) return
+        // On startup/r
+        //eload the in-memory access token is empty.
         // If a refresh cookie exists, silently get a fresh access token.
         const restore = async () => {
             try {
@@ -58,8 +62,9 @@ function App() {
     // Don't render routes until we've tried to restore the session,
     // so ProtectedRoutes doesn't redirect during the brief startup gap.
     if (!authReady) {
-        return null   // or a simple loading spinner
-    }
+    return <p style={{ textAlign: "center", marginTop: "40px" }}>Loading…</p>
+}
+    
     return (
         <>
             <Navbar />
@@ -193,7 +198,7 @@ element={<CompanyDetail/>}
 />
     <Route
     path="/settings/account"
-    element={<AccountPreferences />}
+    element={<Navigate to="/settings" replace />}
 />
     <Route
 

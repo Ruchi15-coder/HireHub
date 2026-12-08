@@ -17,6 +17,24 @@ from .pagination import UserListPagination
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
+import logging
+from smtplib import SMTPException
+from django.conf import settings as dj_settings
+
+logger = logging.getLogger(__name__)
+
+
+def end_sessions(user, keep_refresh_token=None):
+    """Blacklist all of the user's refresh tokens, except keep_refresh_token."""
+    keep_jti = None
+    if keep_refresh_token:
+        try:
+            keep_jti = RefreshToken(keep_refresh_token)["jti"]
+        except TokenError:
+            pass
+    for token in OutstandingToken.objects.filter(user=user).exclude(jti=keep_jti):
+        BlacklistedToken.objects.get_or_create(token=token)
 class RegisterUser(APIView):
     def post(self, request):
         serializer= RegisterSerializer(data= request.data)
@@ -25,11 +43,12 @@ class RegisterUser(APIView):
             return Response(
                 {
                     "message": "User registered successfully",
-                    "data": serializer.data
+                    "data": serializer.data,
+                    # False when the account was created but the OTP email failed
+                    "email_sent": serializer.email_sent,
                 },
                 status=status.HTTP_201_CREATED
             )
-
         return Response(
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
@@ -64,7 +83,7 @@ class LoginView(TokenObtainPairView):
                 key="refresh_token",
                 value=refresh_token,
                 httponly=True,      # JavaScript cannot read it -> safe from XSS
-                secure=False,       # local dev is http; set True in production (HTTPS)
+                secure=not dj_settings.DEBUG,  # https-only in production; local dev is plain http      # local dev is http; set True in production (HTTPS)
                 samesite="Lax",     # browser only attaches it on same-site requests -> CSRF defense
                 max_age=7 * 24 * 60 * 60,  # 7 days, matching the refresh token lifetime
                 path="/",
@@ -90,11 +109,16 @@ class CookieTokenRefreshView(APIView):
         serializer = TokenRefreshSerializer(data={"refresh": refresh_token})
         try:
             serializer.is_valid(raise_exception=True)
-        except TokenError:
-            return Response(
+        except (TokenError, User.DoesNotExist):
+            # TokenError: expired, fake or blacklisted token
+            # User.DoesNotExist: the token's user was deleted
+            response = Response(
                 {"detail": "Invalid or expired refresh token."},
                 status=status.HTTP_401_UNAUTHORIZED
             )
+            # Tell the browser to drop the dead cookie
+            response.delete_cookie("refresh_token", path="/")
+            return response
 
         return Response(serializer.validated_data, status=status.HTTP_200_OK)
 
@@ -103,7 +127,13 @@ class LogoutView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        # Clear the refresh cookie so the session truly ends.
+        refresh_token = request.COOKIES.get("refresh_token")
+        if refresh_token:
+            try:
+                # Revoke it on the server, so a copied cookie stops working too
+                RefreshToken(refresh_token).blacklist()
+            except TokenError:
+                pass  # already expired or blacklisted: nothing to revoke
         response = Response({"detail": "Logged out."}, status=status.HTTP_200_OK)
         response.delete_cookie("refresh_token", path="/")
         return response
@@ -130,13 +160,19 @@ class UploadResumeView(APIView):
 
             )
 
-        user.resume = request.FILES["resume"]
-
-        user.save()
-
-        serializer = UserSerializer(user)
-
+       
+                # Go through the serializer, so the same PDF checks run here too
+        serializer = UserSerializer(
+            user,
+            data={"resume": request.FILES["resume"]},
+            partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(serializer.data)
+
+        
+    
 class UpdateProfileView(APIView):
 
     permission_classes = [IsAuthenticated]
@@ -203,6 +239,8 @@ class ChangePasswordView(APIView):
         user = request.user
         user.set_password(serializer.validated_data["new_password"])
         user.save()
+                # Log out every other device, but keep this browser's session
+        end_sessions(user, keep_refresh_token=request.COOKIES.get("refresh_token"))
  
         return Response(
             {"detail": "Password updated successfully."},
@@ -230,15 +268,20 @@ class RequestPasswordResetOTPView(APIView):
         if user:
             _, code = PasswordResetOTP.create_for_user(user)
  
-            send_mail(
-                subject="Your HireHub password reset OTP",
-                message=(
-                    f"Your OTP is {code}. It expires in 10 minutes.\n\n"
-                    f"If you didn't request this, you can safely ignore this email."
-                ),
-                from_email=dj_settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-            )
+            try:
+                send_mail(
+                    subject="Your HireHub password reset OTP",
+                    message=(
+                        f"Your OTP is {code}. It expires in 10 minutes.\n\n"
+                        f"If you didn't request this, you can safely ignore this email."
+                    ),
+                    from_email=dj_settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[user.email],
+                )
+            except (SMTPException, OSError):
+                # Log it for us, but keep the reply the same as always:
+                # an error here would reveal that this email has an account
+                logger.exception("Password reset email failed for user %s", user.pk)
  
         return Response(GENERIC_OTP_RESPONSE, status=status.HTTP_200_OK)
  
@@ -269,14 +312,27 @@ class VerifyOTPAndResetPasswordView(APIView):
  
         latest_otp = user.password_reset_otps.filter(is_used=False).order_by("-created_at").first()
  
-        if not latest_otp or not latest_otp.check_code(otp):
+        if not latest_otp:
+            return invalid_response
+
+        if not latest_otp.check_code(otp):
+            # Count the wrong guess; after 5 the OTP is burned
+            latest_otp.register_failed_attempt()
+            if latest_otp.is_locked():
+                return Response(
+                    {"detail": "Too many incorrect attempts. Please request a new OTP."},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS
+                )
             return invalid_response
  
         latest_otp.is_used = True
         latest_otp.save()
  
         user.set_password(new_password)
+      
         user.save()
+                # The old password may be known to someone else: log out every device
+        end_sessions(user)
  
         return Response(
             {"detail": "Password reset successfully."},
@@ -385,7 +441,14 @@ class ResendVerificationOTPView(APIView):
                     status=status.HTTP_429_TOO_MANY_REQUESTS
                 )
  
-        send_verification_email(user)
+        try:
+            send_verification_email(user)
+        except (SMTPException, OSError):
+            logger.exception("Verification email failed for user %s", user.pk)
+            return Response(
+                {"detail": "We couldn't send the email right now. Please try again in a minute."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
  
         return Response(
             {"detail": "Verification code resent."},
