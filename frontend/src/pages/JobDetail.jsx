@@ -146,7 +146,7 @@ function JobDetail() {
 
             <span>💼 {job.job_type}</span>
 
-            <span>💰 ₹{job.salary}</span>
+            <span>💰 ₹{Number(job.salary).toLocaleString("en-IN")}/month</span>
 
         </div>
 

@@ -187,7 +187,7 @@ function Jobs() {
 
                                         <div className="job-salary">
                                             ₹{Number(job.salary).toLocaleString("en-IN")}
-                                            <span className="salary-period">/yr</span>
+                                            <span className="salary-period">/month</span>
                                         </div>
 
                                     </div>
